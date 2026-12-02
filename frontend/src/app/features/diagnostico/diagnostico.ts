@@ -7,6 +7,7 @@ import { ErrorUi, describirError } from '../../core/http/http-error';
 import { ClienteService } from '../../core/services/cliente.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 
 interface Caso {
   codigo: number;
@@ -28,7 +29,7 @@ interface Resultado {
  */
 @Component({
   selector: 'app-diagnostico',
-  imports: [ErrorApi],
+  imports: [ErrorApi, Icono],
   template: `
     <div class="encabezado">
       <div>
@@ -52,7 +53,7 @@ interface Resultado {
           </header>
           <p class="texto-suave">{{ c.explicacion }}</p>
           <button class="btn" type="button" (click)="probar(c)" [disabled]="enCurso() === c.codigo">
-            {{ enCurso() === c.codigo ? 'Enviando…' : 'Enviar petición' }}
+            <app-icono nombre="alerta" [tam]="15" /> {{ enCurso() === c.codigo ? 'Enviando…' : 'Enviar petición' }}
           </button>
           @if (resultado(c.codigo); as r) {
             @if (r.error) {

@@ -8,21 +8,28 @@ import { Producto } from '../../core/models/api.models';
 import { NotificacionService } from '../../core/notificacion.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 
 @Component({
   selector: 'app-producto-lista',
-  imports: [RouterLink, ReactiveFormsModule, CurrencyPipe, ErrorApi],
+  imports: [RouterLink, ReactiveFormsModule, CurrencyPipe, ErrorApi, Icono],
   template: `
     <div class="encabezado">
-      <h1>Productos</h1>
+      <div>
+        <h1>Productos</h1>
+        <p class="texto-suave">Catálogo con precio y stock disponible.</p>
+      </div>
       @if (auth.puedeAdministrarCatalogo()) {
-        <a class="btn btn-primario" routerLink="/productos/nuevo">Nuevo producto</a>
+        <a class="btn btn-primario" routerLink="/productos/nuevo"><app-icono nombre="mas" /> Nuevo producto</a>
       }
     </div>
 
     <form class="filtros" (ngSubmit)="buscar()">
-      <input [formControl]="texto" placeholder="Buscar por nombre o SKU" aria-label="Buscar productos" />
-      <button class="btn" type="submit">Buscar</button>
+      <div class="campo-busqueda">
+        <app-icono nombre="buscar" />
+        <input [formControl]="texto" placeholder="Buscar por nombre o SKU (consulta JPQL)" aria-label="Buscar productos" />
+      </div>
+      <button class="btn" type="submit"><app-icono nombre="buscar" /> Buscar</button>
       @if (texto.value) {
         <button class="btn btn-claro" type="button" (click)="texto.setValue(''); buscar()">Limpiar</button>
       }
@@ -31,9 +38,9 @@ import { ErrorApi } from '../../shared/error-api/error-api';
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else {
-      <div class="tarjeta sin-relleno">
+      <div class="tarjeta sin-relleno tarjeta-scroll">
         <table class="tabla">
           <thead>
             <tr>
@@ -44,20 +51,20 @@ import { ErrorApi } from '../../shared/error-api/error-api';
           <tbody>
             @for (p of productos(); track p.id) {
               <tr>
-                <td><code>{{ p.sku }}</code></td>
-                <td>{{ p.nombre }}</td>
+                <td><span class="sku">{{ p.sku }}</span></td>
+                <td class="celda-principal">{{ p.nombre }}</td>
                 <td>{{ p.categoria }}</td>
                 <td class="num">{{ p.precio | currency: 'PEN' : 'S/' }}</td>
-                <td class="num" [class.alerta-texto]="p.stock === 0">{{ p.stock }}</td>
+                <td class="num"><span class="chip-stock" [class.bajo]="p.stock > 0 && p.stock < 20" [class.agotado]="p.stock === 0">{{ p.stock }}</span></td>
                 @if (auth.puedeAdministrarCatalogo()) {
                   <td class="acciones">
-                    <a class="btn btn-sm" [routerLink]="['/productos', p.id, 'editar']">Editar</a>
-                    <button class="btn btn-sm btn-peligro" type="button" (click)="eliminar(p)">Eliminar</button>
+                    <a class="btn btn-sm" [routerLink]="['/productos', p.id, 'editar']"><app-icono nombre="editar" [tam]="15" /> Editar</a>
+                    <button class="btn btn-sm btn-peligro" type="button" (click)="eliminar(p)"><app-icono nombre="eliminar" [tam]="15" /> Eliminar</button>
                   </td>
                 }
               </tr>
             } @empty {
-              <tr><td colspan="6" class="vacio">No hay productos que coincidan.</td></tr>
+              <tr><td colspan="6" class="vacio"><app-icono nombre="producto" [tam]="36" /><br />No hay productos que coincidan.</td></tr>
             }
           </tbody>
         </table>

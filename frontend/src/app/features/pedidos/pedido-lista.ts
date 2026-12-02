@@ -8,16 +8,20 @@ import { Cliente, EstadoPedido, Pedido } from '../../core/models/api.models';
 import { ClienteService } from '../../core/services/cliente.service';
 import { PedidoService } from '../../core/services/pedido.service';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 import { EstadoBadge } from './estado-badge';
 
 @Component({
   selector: 'app-pedido-lista',
-  imports: [RouterLink, ReactiveFormsModule, CurrencyPipe, DatePipe, ErrorApi, EstadoBadge],
+  imports: [RouterLink, ReactiveFormsModule, CurrencyPipe, DatePipe, ErrorApi, EstadoBadge, Icono],
   template: `
     <div class="encabezado">
-      <h1>Pedidos</h1>
+      <div>
+        <h1>Pedidos</h1>
+        <p class="texto-suave">Filtre por cliente y estado (consulta JPQL en el backend).</p>
+      </div>
       @if (auth.puedeGestionarPedidos()) {
-        <a class="btn btn-primario" routerLink="/pedidos/nuevo">Nuevo pedido</a>
+        <a class="btn btn-primario" routerLink="/pedidos/nuevo"><app-icono nombre="mas" /> Nuevo pedido</a>
       }
     </div>
 
@@ -34,15 +38,15 @@ import { EstadoBadge } from './estado-badge';
         <option value="CONFIRMADO">Confirmado</option>
         <option value="CANCELADO">Cancelado</option>
       </select>
-      <button class="btn" type="submit">Filtrar</button>
+      <button class="btn" type="submit"><app-icono nombre="buscar" /> Filtrar</button>
     </form>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else {
-      <div class="tarjeta sin-relleno">
+      <div class="tarjeta sin-relleno tarjeta-scroll">
         <table class="tabla">
           <thead>
             <tr><th>N.°</th><th>Fecha</th><th>Cliente</th><th>Estado</th><th class="num">Líneas</th><th class="num">Total</th><th></th></tr>
@@ -50,16 +54,16 @@ import { EstadoBadge } from './estado-badge';
           <tbody>
             @for (p of pedidos(); track p.id) {
               <tr>
-                <td>#{{ p.id }}</td>
-                <td>{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</td>
-                <td>{{ p.cliente }}</td>
+                <td class="celda-principal">#{{ p.id }}</td>
+                <td>{{ p.fecha | date: 'dd/MM/yyyy' }}<span class="celda-sub">{{ p.fecha | date: 'HH:mm' }}</span></td>
+                <td class="celda-principal">{{ p.cliente }}</td>
                 <td><app-estado-badge [estado]="p.estado" /></td>
                 <td class="num">{{ p.items.length }}</td>
-                <td class="num">{{ p.total | currency: 'PEN' : 'S/' }}</td>
-                <td class="acciones"><a class="btn btn-sm" [routerLink]="['/pedidos', p.id]">Ver detalle</a></td>
+                <td class="num celda-principal">{{ p.total | currency: 'PEN' : 'S/' }}</td>
+                <td class="acciones"><a class="btn btn-sm" [routerLink]="['/pedidos', p.id]"><app-icono nombre="ver" [tam]="15" /> Ver detalle</a></td>
               </tr>
             } @empty {
-              <tr><td colspan="7" class="vacio">No hay pedidos con esos filtros.</td></tr>
+              <tr><td colspan="7" class="vacio"><app-icono nombre="pedido" [tam]="36" /><br />No hay pedidos con esos filtros.</td></tr>
             }
           </tbody>
         </table>

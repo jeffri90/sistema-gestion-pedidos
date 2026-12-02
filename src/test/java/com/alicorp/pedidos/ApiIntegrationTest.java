@@ -1,5 +1,6 @@
 package com.alicorp.pedidos;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -118,6 +119,47 @@ class ApiIntegrationTest {
                 .contentType("application/json")
                 .content("{\"username\":\"admin\",\"password\":\"incorrecta\"}"))
         .andExpect(status().isUnauthorized());
+  }
+
+  private ResultActions login(String usuario, String clave) throws Exception {
+    return mvc.perform(
+        post("/api/auth/login")
+            .contentType("application/json")
+            .content(json.writeValueAsString(Map.of("username", usuario, "password", clave))));
+  }
+
+  @Test
+  void tresIntentosFallidosBloqueanElUsuario() throws Exception {
+    login("intruso", "x1")
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.message").value(containsString("quedan 2 intentos")));
+    login("intruso", "x2")
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.message").value(containsString("queda 1 intento")));
+    login("intruso", "x3")
+        .andExpect(status().isTooManyRequests())
+        .andExpect(jsonPath("$.message").value(containsString("Espere 30 segundos")));
+    // Durante el bloqueo se rechaza cualquier intento, aunque la clave fuera correcta.
+    login("intruso", "x4").andExpect(status().isTooManyRequests());
+  }
+
+  @Test
+  void ingresoCorrectoReiniciaLosIntentos() throws Exception {
+    login("consulta", "mala1").andExpect(status().isUnauthorized());
+    login("consulta", "mala2").andExpect(status().isUnauthorized());
+    login("consulta", "Consulta123!").andExpect(status().isOk());
+    login("consulta", "mala3")
+        .andExpect(status().isUnauthorized())
+        .andExpect(jsonPath("$.message").value(containsString("quedan 2 intentos")));
+    login("consulta", "Consulta123!").andExpect(status().isOk());
+  }
+
+  @Test
+  void rutasDeAngularSeSirvenSinSesionYApuntanAIndex() throws Exception {
+    for (String ruta : List.of("/app", "/app/", "/app/login", "/app/pedidos/5/editar"))
+      mvc.perform(get(ruta))
+          .andExpect(status().isOk())
+          .andExpect(forwardedUrl("/app/index.html"));
   }
 
   @Test
