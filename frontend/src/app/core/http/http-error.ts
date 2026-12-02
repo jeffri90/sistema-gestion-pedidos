@@ -17,6 +17,7 @@ const TITULOS: Record<number, string> = {
   403: 'Acceso denegado (403)',
   404: 'No encontrado (404)',
   409: 'Conflicto (409)',
+  429: 'Usuario bloqueado (429)',
   500: 'Error del servidor (500)',
 };
 
@@ -27,6 +28,7 @@ const MENSAJES: Record<number, string> = {
   403: 'Su rol no tiene permiso para realizar esta operación.',
   404: 'El registro solicitado no existe o fue eliminado.',
   409: 'La operación entra en conflicto con el estado actual de los datos.',
+  429: 'Demasiados intentos fallidos. Espere unos segundos antes de volver a intentar.',
   500: 'Ocurrió un error inesperado en el servidor.',
 };
 

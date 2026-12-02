@@ -8,21 +8,27 @@ import { Pedido } from '../../core/models/api.models';
 import { NotificacionService } from '../../core/notificacion.service';
 import { PedidoService } from '../../core/services/pedido.service';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 import { EstadoBadge } from './estado-badge';
 
 @Component({
   selector: 'app-pedido-detalle',
-  imports: [RouterLink, CurrencyPipe, DatePipe, ErrorApi, EstadoBadge],
+  imports: [RouterLink, CurrencyPipe, DatePipe, ErrorApi, EstadoBadge, Icono],
   template: `
     <div class="encabezado">
-      <h1>Pedido #{{ id() }}</h1>
-      <a class="btn btn-claro" routerLink="/pedidos">Volver a pedidos</a>
+      <div>
+        <a class="migas" routerLink="/pedidos"><app-icono nombre="volver" [tam]="15" /> Pedidos</a>
+        <h1>Pedido #{{ id() }}</h1>
+      </div>
+      @if (pedido(); as p) {
+        <app-estado-badge [estado]="p.estado" />
+      }
     </div>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else if (pedido(); as p) {
       <section class="tarjeta">
         <dl class="datos">
@@ -48,14 +54,14 @@ import { EstadoBadge } from './estado-badge';
 
         <div class="botones">
           @if (auth.puedeGestionarPedidos() && p.estado === 'BORRADOR') {
-            <a class="btn" [routerLink]="['/pedidos', p.id, 'editar']">Editar</a>
-            <button class="btn btn-primario" type="button" [disabled]="ocupado()" (click)="confirmar(p)">Confirmar y descontar stock</button>
+            <a class="btn" [routerLink]="['/pedidos', p.id, 'editar']"><app-icono nombre="editar" [tam]="16" /> Editar</a>
+            <button class="btn btn-exito" type="button" [disabled]="ocupado()" (click)="confirmar(p)"><app-icono nombre="check" [tam]="16" /> Confirmar y descontar stock</button>
           }
           @if (auth.puedeGestionarPedidos() && p.estado !== 'CANCELADO') {
-            <button class="btn btn-advertencia" type="button" [disabled]="ocupado()" (click)="cancelar(p)">Cancelar pedido</button>
+            <button class="btn btn-advertencia" type="button" [disabled]="ocupado()" (click)="cancelar(p)"><app-icono nombre="cancelar" [tam]="16" /> Cancelar pedido</button>
           }
           @if (auth.puedeEliminar()) {
-            <button class="btn btn-peligro" type="button" [disabled]="ocupado()" (click)="eliminar(p)">Eliminar</button>
+            <button class="btn btn-peligro" type="button" [disabled]="ocupado()" (click)="eliminar(p)"><app-icono nombre="eliminar" [tam]="16" /> Eliminar</button>
           }
         </div>
         @if (p.estado === 'CONFIRMADO') {

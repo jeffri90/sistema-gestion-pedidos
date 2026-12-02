@@ -24,6 +24,12 @@
 <dependency><groupId>org.springframework.security</groupId><artifactId>spring-security-test</artifactId><scope>test</scope></dependency></dependencies>
   <build><finalName>sistema-gestion-pedidos</finalName><plugins>
     <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+    <!-- Despliegue único: si existe el build de Angular (frontend/dist), se empaqueta en /app dentro del WAR. -->
+    <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-resources-plugin</artifactId>
+      <executions><execution><id>copiar-frontend</id><phase>process-resources</phase><goals><goal>copy-resources</goal></goals>
+        <configuration><outputDirectory>${project.build.outputDirectory}/static/app</outputDirectory>
+          <resources><resource><directory>${project.basedir}/frontend/dist/frontend/browser</directory></resource></resources>
+        </configuration></execution></executions></plugin>
     <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><configuration><argLine>-javaagent:"${settings.localRepository}/org/mockito/mockito-core/${mockito.version}/mockito-core-${mockito.version}.jar"</argLine></configuration></plugin>
   </plugins></build>
 </project>

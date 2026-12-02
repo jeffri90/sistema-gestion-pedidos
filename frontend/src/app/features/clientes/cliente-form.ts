@@ -6,21 +6,24 @@ import { NotificacionService } from '../../core/notificacion.service';
 import { ClienteService } from '../../core/services/cliente.service';
 import { CampoError } from '../../shared/campo-error/campo-error';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 import { PATRONES, limpiar } from '../../shared/validadores';
 
 @Component({
   selector: 'app-cliente-form',
-  imports: [ReactiveFormsModule, RouterLink, CampoError, ErrorApi],
+  imports: [ReactiveFormsModule, RouterLink, CampoError, ErrorApi, Icono],
   template: `
     <div class="encabezado">
-      <h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
-      <a class="btn btn-claro" routerLink="/clientes">Volver</a>
+      <div>
+        <a class="migas" routerLink="/clientes"><app-icono nombre="volver" [tam]="15" /> Clientes</a>
+        <h1>{{ id() ? 'Editar cliente' : 'Nuevo cliente' }}</h1>
+      </div>
     </div>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else if (!noExiste()) {
       <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
         <div class="grilla-2">
@@ -49,7 +52,7 @@ import { PATRONES, limpiar } from '../../shared/validadores';
 
         <div class="botones">
           <button class="btn btn-primario" type="submit" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+            <app-icono nombre="check" /> {{ guardando() ? 'Guardando…' : 'Guardar' }}
           </button>
           <a class="btn btn-claro" routerLink="/clientes">Cancelar</a>
         </div>

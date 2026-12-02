@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-10-18",
+  "fecha": "2026-12-02",
   "collection": "Sistema de Gestión de Pedidos · APF2",
   "stats": {
     "iterations": {
@@ -8,37 +8,37 @@
       "failed": 0
     },
     "items": {
-      "total": 52,
+      "total": 56,
       "pending": 0,
       "failed": 0
     },
     "scripts": {
-      "total": 53,
+      "total": 57,
       "pending": 0,
       "failed": 0
     },
     "prerequests": {
-      "total": 52,
+      "total": 56,
       "pending": 0,
       "failed": 0
     },
     "requests": {
-      "total": 52,
+      "total": 56,
       "pending": 0,
       "failed": 0
     },
     "tests": {
-      "total": 52,
+      "total": 56,
       "pending": 0,
       "failed": 0
     },
     "assertions": {
-      "total": 126,
+      "total": 139,
       "pending": 0,
       "failed": 0
     },
     "testScripts": {
-      "total": 52,
+      "total": 56,
       "pending": 0,
       "failed": 0
     },

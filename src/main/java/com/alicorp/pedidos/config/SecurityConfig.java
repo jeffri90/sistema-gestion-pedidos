@@ -121,6 +121,9 @@ public class SecurityConfig {
                     .permitAll()
                     .requestMatchers("/login", "/css/**", "/error", "/jakarta.faces.resource/**")
                     .permitAll()
+                    // Angular (despliegue único): la app es pública y se autentica contra /api con JWT.
+                    .requestMatchers("/app", "/app/**")
+                    .permitAll()
                     .requestMatchers("/clientes/**", "/jsf/**")
                     .hasRole("ADMIN")
                     .requestMatchers("/productos/nuevo", "/productos/*/editar")

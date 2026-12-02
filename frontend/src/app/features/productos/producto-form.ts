@@ -7,21 +7,24 @@ import { NotificacionService } from '../../core/notificacion.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { CampoError } from '../../shared/campo-error/campo-error';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 import { PATRONES, entero, limpiar, maxDecimales } from '../../shared/validadores';
 
 @Component({
   selector: 'app-producto-form',
-  imports: [ReactiveFormsModule, RouterLink, CampoError, ErrorApi],
+  imports: [ReactiveFormsModule, RouterLink, CampoError, ErrorApi, Icono],
   template: `
     <div class="encabezado">
-      <h1>{{ id() ? 'Editar producto' : 'Nuevo producto' }}</h1>
-      <a class="btn btn-claro" routerLink="/productos">Volver</a>
+      <div>
+        <a class="migas" routerLink="/productos"><app-icono nombre="volver" [tam]="15" /> Productos</a>
+        <h1>{{ id() ? 'Editar producto' : 'Nuevo producto' }}</h1>
+      </div>
     </div>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else if (!noExiste()) {
       <form class="tarjeta formulario" [formGroup]="form" (ngSubmit)="guardar()" novalidate>
         <div class="grilla-2">
@@ -53,7 +56,7 @@ import { PATRONES, entero, limpiar, maxDecimales } from '../../shared/validadore
         </div>
         <div class="botones">
           <button class="btn btn-primario" type="submit" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando…' : 'Guardar' }}
+            <app-icono nombre="check" /> {{ guardando() ? 'Guardando…' : 'Guardar' }}
           </button>
           <a class="btn btn-claro" routerLink="/productos">Cancelar</a>
         </div>

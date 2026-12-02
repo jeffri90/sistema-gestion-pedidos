@@ -20,7 +20,10 @@ backend en el puerto 8080, así que no hace falta configurar CORS.
 
 Usuarios de demostración: `admin`, `ventas` y `consulta` (contraseñas en el README principal).
 
-Compilación de producción: `npm run build` (salida en `dist/frontend`).
+Compilación para el despliegue único: `npm run build:app` (base `/app/`, salida en `dist/frontend`).
+Maven la empaqueta dentro del WAR; ver `desplegar.cmd` y la sección «Despliegue» del README principal.
+
+Pruebas unitarias (Vitest): `npm test` (25 pruebas de errores HTTP, JWT, roles, validadores y bloqueo del login).
 
 ## Estructura
 
@@ -62,12 +65,13 @@ JWT y roles, y la interfaz muestra sus respuestas 401 y 403.
 ## Manejo de errores
 
 - **400**: mensaje general y errores por campo (`campo: mensaje` → debajo del control).
-- **401**: en el login muestra «Credenciales incorrectas». En cualquier otra petición cierra la
-  sesión y redirige a `/login?sesion=expirada`.
+- **401**: en el login muestra «Credenciales incorrectas» y cuántos intentos quedan. En cualquier
+  otra petición cierra la sesión y redirige a `/login?sesion=expirada`.
 - **403**: «Acceso denegado» con el mensaje del backend.
 - **404**: «No encontrado» (por ejemplo, `/pedidos/999999`).
 - **409**: mensaje de la regla de negocio (SKU o RUC duplicado, stock insuficiente, pedido no
   editable, registro referenciado).
+- **429**: tras 3 intentos fallidos, aviso con cuenta regresiva de 30 s y botón desactivado para ese usuario.
 - **Sin conexión**: indica que el backend no responde en el puerto 8080.
 
 La evidencia end-to-end está en `docs/evidencias/VERIFICACION-ANGULAR.md`.

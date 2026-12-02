@@ -20,6 +20,7 @@ import { PedidoService } from '../../core/services/pedido.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { CampoError } from '../../shared/campo-error/campo-error';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
 import { entero } from '../../shared/validadores';
 
 const MAX_LINEAS = 50;
@@ -32,17 +33,19 @@ function sinRepetidos(arr: AbstractControl): ValidationErrors | null {
 
 @Component({
   selector: 'app-pedido-form',
-  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, CampoError, ErrorApi],
+  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, CampoError, ErrorApi, Icono],
   template: `
     <div class="encabezado">
-      <h1>{{ id() ? 'Editar pedido #' + id() : 'Nuevo pedido' }}</h1>
-      <a class="btn btn-claro" [routerLink]="id() ? ['/pedidos', id()] : ['/pedidos']">Volver</a>
+      <div>
+        <a class="migas" [routerLink]="id() ? ['/pedidos', id()] : ['/pedidos']"><app-icono nombre="volver" [tam]="15" /> {{ id() ? 'Pedido #' + id() : 'Pedidos' }}</a>
+        <h1>{{ id() ? 'Editar pedido #' + id() : 'Nuevo pedido' }}</h1>
+      </div>
     </div>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando…</p>
     } @else if (bloqueado()) {
       <div class="alerta alerta-info">
         El pedido está {{ bloqueado() }}. Solo se pueden editar pedidos en BORRADOR.
@@ -88,7 +91,7 @@ function sinRepetidos(arr: AbstractControl): ValidationErrors | null {
                 <td class="num">{{ precio(i) | currency: 'PEN' : 'S/' }}</td>
                 <td class="num">{{ subtotal(i) | currency: 'PEN' : 'S/' }}</td>
                 <td class="acciones">
-                  <button type="button" class="btn btn-sm btn-claro" (click)="quitarLinea(i)" [disabled]="items.length === 1" aria-label="Quitar línea">Quitar</button>
+                  <button type="button" class="btn btn-sm btn-claro" (click)="quitarLinea(i)" [disabled]="items.length === 1" aria-label="Quitar línea"><app-icono nombre="eliminar" [tam]="15" /></button>
                 </td>
               </tr>
             }
@@ -96,7 +99,7 @@ function sinRepetidos(arr: AbstractControl): ValidationErrors | null {
           <tfoot>
             <tr>
               <td colspan="3">
-                <button type="button" class="btn btn-sm" (click)="agregarLinea()" [disabled]="items.length >= maxLineas">+ Agregar producto</button>
+                <button type="button" class="btn btn-sm" (click)="agregarLinea()" [disabled]="items.length >= maxLineas"><app-icono nombre="mas" [tam]="15" /> Agregar producto</button>
               </td>
               <td class="num total">{{ total() | currency: 'PEN' : 'S/' }}</td>
               <td></td>
@@ -107,7 +110,7 @@ function sinRepetidos(arr: AbstractControl): ValidationErrors | null {
 
         <div class="botones">
           <button class="btn btn-primario" type="submit" [disabled]="guardando()">
-            {{ guardando() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Crear borrador' }}
+            <app-icono nombre="check" /> {{ guardando() ? 'Guardando…' : id() ? 'Guardar cambios' : 'Crear borrador' }}
           </button>
           <a class="btn btn-claro" [routerLink]="id() ? ['/pedidos', id()] : ['/pedidos']">Cancelar</a>
         </div>

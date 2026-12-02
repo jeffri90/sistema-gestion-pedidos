@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "acd14a29-baa2-44ff-a214-03d154efadd9",
     "name": "Sistema de Gestión de Pedidos · APF2",
-    "description": "Ejecutar completa y en orden con Collection Runner. Crea sus propios registros, prueba roles, CRUD, JPQL y rollback, y elimina solo esos registros. Contraseñas de demostración local.",
+    "description": "Ejecutar completa y en orden con Collection Runner. Crea sus propios registros, prueba roles, CRUD, JPQL y rollback, y elimina solo esos registros. Incluye el bloqueo de login (3 intentos fallidos → 429 por 30 s). Contraseñas de demostración local.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -211,7 +211,160 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
-                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });"
+                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Mensaje de credenciales incorrectas\", function () { pm.expect(pm.response.json().message).to.include(\"Credenciales incorrectas\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloqueo · 1.er intento fallido · 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"intruso-{{runId}}\",\n  \"password\": \"mala-1\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Avisa que quedan 2 intentos\", function () { pm.expect(pm.response.json().message).to.include(\"quedan 2 intentos\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloqueo · 2.º intento fallido · 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"intruso-{{runId}}\",\n  \"password\": \"mala-2\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", function () { pm.response.to.have.status(401); });",
+                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Avisa que queda 1 intento\", function () { pm.expect(pm.response.json().message).to.include(\"queda 1 intento\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloqueo · 3.er intento fallido · 429",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"intruso-{{runId}}\",\n  \"password\": \"mala-3\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429 (usuario bloqueado)\", function () { pm.response.to.have.status(429); });",
+                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Indica la espera de 30 segundos\", function () { pm.expect(pm.response.json().message).to.include(\"Espere 30 segundos\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Bloqueo activo · reintento inmediato · 429",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"intruso-{{runId}}\",\n  \"password\": \"otra-clave\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 429 mientras dura el bloqueo\", function () { pm.response.to.have.status(429); });",
+                  "pm.test(\"Respuesta JSON\", function () { pm.response.to.be.json; });",
+                  "pm.test(\"Mensaje de bloqueo\", function () { pm.expect(pm.response.json().message).to.include(\"bloqueado\"); });"
                 ]
               }
             }

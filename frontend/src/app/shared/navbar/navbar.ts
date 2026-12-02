@@ -1,27 +1,58 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { Icono, NombreIcono } from '../icono/icono';
 
+interface Enlace {
+  ruta: string;
+  texto: string;
+  icono: NombreIcono;
+  exacto?: boolean;
+}
+
+/** Menú lateral (en pantallas pequeñas se convierte en barra superior). */
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, Icono],
   template: `
-    <header class="navbar">
-      <a routerLink="/" class="marca">Gestión de Pedidos</a>
-      <nav>
-        <a routerLink="/" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: true }">Inicio</a>
-        <a routerLink="/productos" routerLinkActive="activo">Productos</a>
-        <a routerLink="/clientes" routerLinkActive="activo">Clientes</a>
-        <a routerLink="/pedidos" routerLinkActive="activo">Pedidos</a>
-        <a routerLink="/diagnostico" routerLinkActive="activo">Errores HTTP</a>
+    <aside class="lateral">
+      <a routerLink="/" class="marca">
+        <span class="marca-logo"><app-icono nombre="camion" [tam]="20" /></span>
+        <span class="marca-texto">
+          <strong>Gestión de Pedidos</strong>
+          <small>Distribuidores</small>
+        </span>
+      </a>
+
+      <nav class="menu">
+        @for (e of enlaces; track e.ruta) {
+          <a [routerLink]="e.ruta" routerLinkActive="activo" [routerLinkActiveOptions]="{ exact: !!e.exacto }">
+            <app-icono [nombre]="e.icono" />
+            <span>{{ e.texto }}</span>
+          </a>
+        }
       </nav>
-      <div class="usuario">
-        <span>{{ auth.username() }} <span class="rol">{{ auth.rolPrincipal() }}</span></span>
-        <button type="button" class="btn btn-sm btn-claro" (click)="auth.logout()">Cerrar sesión</button>
+
+      <div class="perfil">
+        <span class="avatar">{{ auth.username().charAt(0).toUpperCase() }}</span>
+        <span class="perfil-datos">
+          <strong>{{ auth.username() }}</strong>
+          <span class="rol rol-{{ auth.rolPrincipal().toLowerCase() }}">{{ auth.rolPrincipal() }}</span>
+        </span>
+        <button type="button" class="btn-icono" (click)="auth.logout()" title="Cerrar sesión" aria-label="Cerrar sesión">
+          <app-icono nombre="salir" />
+        </button>
       </div>
-    </header>
+    </aside>
   `,
 })
 export class Navbar {
   protected readonly auth = inject(AuthService);
+  protected readonly enlaces: Enlace[] = [
+    { ruta: '/', texto: 'Inicio', icono: 'inicio', exacto: true },
+    { ruta: '/productos', texto: 'Productos', icono: 'producto' },
+    { ruta: '/clientes', texto: 'Clientes', icono: 'cliente' },
+    { ruta: '/pedidos', texto: 'Pedidos', icono: 'pedido' },
+    { ruta: '/diagnostico', texto: 'Errores HTTP', icono: 'alerta' },
+  ];
 }

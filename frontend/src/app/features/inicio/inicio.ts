@@ -1,4 +1,4 @@
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -9,69 +9,103 @@ import { ClienteService } from '../../core/services/cliente.service';
 import { PedidoService } from '../../core/services/pedido.service';
 import { ProductoService } from '../../core/services/producto.service';
 import { ErrorApi } from '../../shared/error-api/error-api';
+import { Icono } from '../../shared/icono/icono';
+import { EstadoBadge } from '../pedidos/estado-badge';
+
+const STOCK_BAJO = 20;
 
 @Component({
   selector: 'app-inicio',
-  imports: [RouterLink, CurrencyPipe, ErrorApi],
+  imports: [RouterLink, CurrencyPipe, DatePipe, ErrorApi, Icono, EstadoBadge],
   template: `
-    <div class="encabezado">
+    <section class="tarjeta saludo">
       <div>
-        <h1>Resumen</h1>
-        <p class="texto-suave">Datos leídos en vivo desde la API REST de Spring Boot.</p>
+        <h1>Hola, {{ auth.username() }} 👋</h1>
+        <p>Este es el resumen del día, leído en vivo desde la API REST de Spring Boot.</p>
       </div>
       @if (auth.puedeGestionarPedidos()) {
-        <a class="btn btn-primario" routerLink="/pedidos/nuevo">Nuevo pedido</a>
+        <a class="btn btn-primario" routerLink="/pedidos/nuevo"><app-icono nombre="mas" /> Nuevo pedido</a>
       }
-    </div>
+    </section>
 
     <app-error-api [error]="error()" />
 
     @if (cargando()) {
-      <p class="texto-suave">Cargando…</p>
+      <p class="cargando">Cargando resumen…</p>
     } @else if (!error()) {
       <div class="metricas">
         <a class="tarjeta metrica" routerLink="/productos">
-          <span class="metrica-valor">{{ productos().length }}</span>
-          <span>Productos</span>
+          <span class="metrica-icono tono-rojo"><app-icono nombre="producto" [tam]="22" /></span>
+          <span class="metrica-datos"><span class="metrica-valor">{{ productos().length }}</span><span>Productos</span></span>
         </a>
         <a class="tarjeta metrica" routerLink="/clientes">
-          <span class="metrica-valor">{{ clientes().length }}</span>
-          <span>Clientes</span>
+          <span class="metrica-icono tono-violeta"><app-icono nombre="cliente" [tam]="22" /></span>
+          <span class="metrica-datos"><span class="metrica-valor">{{ clientes().length }}</span><span>Clientes</span></span>
         </a>
         <a class="tarjeta metrica" routerLink="/pedidos">
-          <span class="metrica-valor">{{ borradores() }}</span>
-          <span>Pedidos en borrador</span>
+          <span class="metrica-icono tono-azul"><app-icono nombre="pedido" [tam]="22" /></span>
+          <span class="metrica-datos"><span class="metrica-valor">{{ borradores() }}</span><span>Pedidos en borrador</span></span>
         </a>
         <div class="tarjeta metrica">
-          <span class="metrica-valor">{{ ventas() | currency: 'PEN' : 'S/' }}</span>
-          <span>Total confirmado</span>
+          <span class="metrica-icono tono-verde"><app-icono nombre="dinero" [tam]="22" /></span>
+          <span class="metrica-datos"><span class="metrica-valor">{{ ventas() | currency: 'PEN' : 'S/' }}</span><span>Total confirmado</span></span>
         </div>
       </div>
 
       <div class="grilla-2">
         <section class="tarjeta">
-          <h2>Stock bajo (menos de 20)</h2>
-          @if (stockBajo().length) {
+          <div class="titulo-bloque">
+            <h2><app-icono nombre="pedido" /> Últimos pedidos</h2>
+            <a class="btn btn-sm btn-claro" routerLink="/pedidos">Ver todos</a>
+          </div>
+          @if (recientes().length) {
             <table class="tabla">
-              <thead><tr><th>SKU</th><th>Producto</th><th class="num">Stock</th></tr></thead>
               <tbody>
-                @for (p of stockBajo(); track p.id) {
-                  <tr><td>{{ p.sku }}</td><td>{{ p.nombre }}</td><td class="num">{{ p.stock }}</td></tr>
+                @for (p of recientes(); track p.id) {
+                  <tr>
+                    <td>
+                      <a class="celda-principal" [routerLink]="['/pedidos', p.id]">#{{ p.id }} · {{ p.cliente }}</a>
+                      <span class="celda-sub">{{ p.fecha | date: 'dd/MM/yyyy HH:mm' }}</span>
+                    </td>
+                    <td><app-estado-badge [estado]="p.estado" /></td>
+                    <td class="num">{{ p.total | currency: 'PEN' : 'S/' }}</td>
+                  </tr>
                 }
               </tbody>
             </table>
           } @else {
-            <p class="texto-suave">Todos los productos tienen stock suficiente.</p>
+            <p class="texto-suave">Aún no hay pedidos registrados.</p>
           }
         </section>
 
         <section class="tarjeta">
-          <h2>Permisos de su rol: {{ auth.rolPrincipal() }}</h2>
+          <div class="titulo-bloque">
+            <h2><app-icono nombre="stock" /> Stock bajo (menos de {{ umbral }})</h2>
+          </div>
+          @if (stockBajo().length) {
+            <div class="permisos">
+              @for (p of stockBajo(); track p.id) {
+                <div>
+                  <div class="titulo-bloque" style="margin: 0">
+                    <span><span class="sku">{{ p.sku }}</span> {{ p.nombre }}</span>
+                    <span class="chip-stock" [class.agotado]="p.stock === 0" [class.bajo]="p.stock > 0">{{ p.stock }}</span>
+                  </div>
+                  <div class="barra-stock"><span [style.width.%]="(p.stock / umbral) * 100"></span></div>
+                </div>
+              }
+            </div>
+          } @else {
+            <p class="texto-suave">Todos los productos tienen stock suficiente. ✅</p>
+          }
+
+          <div class="titulo-bloque" style="margin-top: 26px">
+            <h2><app-icono nombre="candado" /> Permisos de su rol <span class="rol rol-{{ auth.rolPrincipal().toLowerCase() }}">{{ auth.rolPrincipal() }}</span></h2>
+          </div>
           <ul class="permisos">
-            <li [class.si]="true">Consultar productos, clientes y pedidos</li>
-            <li [class.si]="auth.puedeGestionarPedidos()">Crear, editar, confirmar y cancelar pedidos</li>
-            <li [class.si]="auth.puedeAdministrarCatalogo()">Crear y editar productos y clientes</li>
-            <li [class.si]="auth.puedeEliminar()">Eliminar registros</li>
+            <li class="si"><span class="marca-permiso"><app-icono nombre="check" [tam]="14" /></span> Consultar productos, clientes y pedidos</li>
+            <li [class.si]="auth.puedeGestionarPedidos()"><span class="marca-permiso"><app-icono [nombre]="auth.puedeGestionarPedidos() ? 'check' : 'cerrar'" [tam]="14" /></span> Crear, editar, confirmar y cancelar pedidos</li>
+            <li [class.si]="auth.puedeAdministrarCatalogo()"><span class="marca-permiso"><app-icono [nombre]="auth.puedeAdministrarCatalogo() ? 'check' : 'cerrar'" [tam]="14" /></span> Crear y editar productos y clientes</li>
+            <li [class.si]="auth.puedeEliminar()"><span class="marca-permiso"><app-icono [nombre]="auth.puedeEliminar() ? 'check' : 'cerrar'" [tam]="14" /></span> Eliminar registros</li>
           </ul>
         </section>
       </div>
@@ -84,6 +118,7 @@ export class Inicio implements OnInit {
   private readonly clienteService = inject(ClienteService);
   private readonly pedidoService = inject(PedidoService);
 
+  protected readonly umbral = STOCK_BAJO;
   protected readonly cargando = signal(true);
   protected readonly error = signal<ErrorUi | null>(null);
   protected readonly productos = signal<Producto[]>([]);
@@ -96,7 +131,8 @@ export class Inicio implements OnInit {
       .filter((p) => p.estado === 'CONFIRMADO')
       .reduce((s, p) => s + Number(p.total), 0),
   );
-  protected readonly stockBajo = computed(() => this.productos().filter((p) => p.stock < 20));
+  protected readonly stockBajo = computed(() => this.productos().filter((p) => p.stock < STOCK_BAJO));
+  protected readonly recientes = computed(() => [...this.pedidos()].sort((a, b) => b.id - a.id).slice(0, 5));
 
   ngOnInit(): void {
     forkJoin({

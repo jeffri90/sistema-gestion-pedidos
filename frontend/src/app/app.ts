@@ -9,11 +9,17 @@ import { Notificaciones } from './shared/notificaciones/notificaciones';
   imports: [RouterOutlet, Navbar, Notificaciones],
   template: `
     @if (auth.username()) {
-      <app-navbar />
+      <div class="layout">
+        <app-navbar />
+        <main class="contenido">
+          <div class="contenedor">
+            <router-outlet />
+          </div>
+        </main>
+      </div>
+    } @else {
+      <main><router-outlet /></main>
     }
-    <main class="contenedor">
-      <router-outlet />
-    </main>
     <app-notificaciones />
   `,
 })
